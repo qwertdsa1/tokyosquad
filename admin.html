@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADMIN // TOKYO SQUAD</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #d00000;
+    --red-bright: #ff1a1a;
+    --red-glow: rgba(208,0,0,0.35);
+    --black: #090909;
+    --black2: #111111;
+    --black3: #1a1a1a;
+    --glass: rgba(18,0,0,0.7);
+    --white: #ffffff;
+    --gray: #888888;
+    --green: #00d46a;
+    --yellow: #ffcc00;
+    --font-d: 'Bebas Neue', sans-serif;
+    --font-b: 'Rajdhani', sans-serif;
+    --font-m: 'Share Tech Mono', monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--black); color: var(--white); font-family: var(--font-b); min-height: 100vh; }
+
+  /* LOGIN SCREEN */
+  #login-screen {
+    position: fixed; inset: 0;
+    background: var(--black);
+    z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 0;
+  }
+  #login-screen.hidden { display: none; }
+  .login-box {
+    background: rgba(15,0,0,0.9);
+    border: 1px solid rgba(208,0,0,0.3);
+    padding: 48px 40px;
+    width: 100%; max-width: 400px;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+    box-shadow: 0 0 60px rgba(208,0,0,0.15);
+  }
+  .login-title {
+    font-family: var(--font-d); font-size: 32px; letter-spacing: 6px;
+    color: var(--red); text-align: center; margin-bottom: 8px;
+    text-shadow: 0 0 30px var(--red-glow);
+  }
+  .login-sub { font-family: var(--font-m); font-size: 10px; letter-spacing: 4px; color: var(--gray); text-align: center; margin-bottom: 36px; }
+  .form-group { margin-bottom: 20px; }
+  .form-label { font-family: var(--font-m); font-size: 10px; letter-spacing: 4px; color: var(--red); display: block; margin-bottom: 8px; }
+  .form-input {
+    width: 100%; background: rgba(208,0,0,0.05);
+    border: 1px solid rgba(208,0,0,0.2); color: var(--white);
+    font-family: var(--font-m); font-size: 14px; letter-spacing: 2px;
+    padding: 12px 16px; outline: none; transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .form-input:focus { border-color: var(--red); box-shadow: 0 0 20px rgba(208,0,0,0.2); }
+  .login-btn {
+    width: 100%; background: var(--red); color: var(--white);
+    border: none; padding: 14px;
+    font-family: var(--font-d); font-size: 18px; letter-spacing: 4px;
+    cursor: pointer; transition: all 0.3s;
+    box-shadow: 0 0 30px var(--red-glow);
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  }
+  .login-btn:hover { background: var(--red-bright); box-shadow: 0 0 50px var(--red); }
+  .login-err { font-family: var(--font-m); font-size: 11px; color: var(--red); text-align: center; margin-top: 12px; min-height: 16px; }
+
+  /* ADMIN LAYOUT */
+  #admin-app { display: none; min-height: 100vh; }
+  #admin-app.visible { display: flex; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 240px; min-height: 100vh;
+    background: rgba(10,0,0,0.95);
+    border-right: 1px solid rgba(208,0,0,0.15);
+    flex-shrink: 0;
+    display: flex; flex-direction: column;
+    position: sticky; top: 0; height: 100vh;
+    overflow-y: auto;
+  }
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid rgba(208,0,0,0.1);
+  }
+  .sidebar-logo-main { font-family: var(--font-d); font-size: 20px; letter-spacing: 4px; color: var(--white); }
+  .sidebar-logo-main span { color: var(--red); }
+  .sidebar-logo-sub { font-family: var(--font-m); font-size: 9px; letter-spacing: 4px; color: var(--gray); margin-top: 4px; }
+  .sidebar-nav { padding: 20px 0; flex: 1; }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 13px 24px;
+    font-family: var(--font-b); font-weight: 600; font-size: 13px; letter-spacing: 2px;
+    color: var(--gray); cursor: pointer; transition: all 0.2s;
+    border-left: 2px solid transparent;
+    user-select: none;
+  }
+  .nav-item:hover { color: var(--white); background: rgba(208,0,0,0.05); }
+  .nav-item.active { color: var(--red); border-left-color: var(--red); background: rgba(208,0,0,0.08); }
+  .nav-icon { font-size: 16px; }
+  .sidebar-footer {
+    padding: 20px 24px;
+    border-top: 1px solid rgba(208,0,0,0.1);
+  }
+  .logout-btn {
+    width: 100%; background: transparent; border: 1px solid rgba(208,0,0,0.3);
+    color: var(--gray); padding: 10px;
+    font-family: var(--font-m); font-size: 11px; letter-spacing: 3px;
+    cursor: pointer; transition: all 0.3s;
+  }
+  .logout-btn:hover { border-color: var(--red); color: var(--red); }
+
+  /* MAIN CONTENT */
+  .main-content { flex: 1; padding: 32px; overflow-y: auto; min-height: 100vh; }
+
+  /* PAGE HEADER */
+  .page-header { margin-bottom: 32px; }
+  .page-title { font-family: var(--font-d); font-size: 36px; letter-spacing: 4px; color: var(--white); }
+  .page-title span { color: var(--red); }
+  .page-sub { font-family: var(--font-m); font-size: 11px; letter-spacing: 3px; color: var(--gray); margin-top: 6px; }
+
+  /* PANEL */
+  .panel {
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+  /* STATS CARDS */
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; margin-bottom: 32px; }
+  .stat-card {
+    background: rgba(15,0,0,0.8); border: 1px solid rgba(208,0,0,0.12);
+    padding: 20px; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  }
+  .stat-card-num { font-family: var(--font-d); font-size: 36px; color: var(--red); text-shadow: 0 0 20px var(--red-glow); }
+  .stat-card-label { font-family: var(--font-m); font-size: 10px; letter-spacing: 3px; color: var(--gray); margin-top: 4px; }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; }
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th {
+    font-family: var(--font-m); font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--red); padding: 12px 16px; text-align: left;
+    border-bottom: 1px solid rgba(208,0,0,0.2);
+    white-space: nowrap;
+  }
+  .data-table td {
+    font-family: var(--font-b); font-size: 14px; font-weight: 500;
+    color: var(--white); padding: 14px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    vertical-align: middle;
+  }
+  .data-table tr:hover td { background: rgba(208,0,0,0.04); }
+
+  /* BADGES */
+  .badge {
+    font-family: var(--font-m); font-size: 10px; letter-spacing: 2px;
+    padding: 3px 10px; display: inline-block;
+  }
+  .badge-pending { background: rgba(255,204,0,0.15); color: var(--yellow); border: 1px solid rgba(255,204,0,0.3); }
+  .badge-paid { background: rgba(0,212,106,0.15); color: var(--green); border: 1px solid rgba(0,212,106,0.3); }
+  .badge-delivered { background: rgba(208,0,0,0.15); color: var(--red); border: 1px solid rgba(208,0,0,0.3); }
+  .badge-new { background: rgba(208,0,0,0.2); color: var(--red); border: 1px solid var(--red); }
+
+  /* ACTION BUTTONS */
+  .action-btn {
+    font-family: var(--font-m); font-size: 10px; letter-spacing: 2px;
+    padding: 6px 14px; cursor: pointer; border: none;
+    transition: all 0.2s; margin-right: 6px;
+  }
+  .action-btn-green { background: rgba(0,212,106,0.15); color: var(--green); border: 1px solid rgba(0,212,106,0.4); }
+  .action-btn-green:hover { background: rgba(0,212,106,0.3); }
+  .action-btn-red { background: rgba(208,0,0,0.15); color: var(--red); border: 1px solid rgba(208,0,0,0.4); }
+  .action-btn-red:hover { background: rgba(208,0,0,0.3); }
+  .action-btn-yellow { background: rgba(255,204,0,0.1); color: var(--yellow); border: 1px solid rgba(255,204,0,0.3); }
+  .action-btn-yellow:hover { background: rgba(255,204,0,0.2); }
+  .action-btn-blue { background: rgba(0,120,255,0.12); color: #6ac0ff; border: 1px solid rgba(0,120,255,0.35); }
+  .action-btn-blue:hover { background: rgba(0,120,255,0.25); }
+
+  /* ADD PRODUCT FORM */
+  .add-form {
+    background: rgba(12,0,0,0.8); border: 1px solid rgba(208,0,0,0.15);
+    padding: 28px; margin-bottom: 32px;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  }
+  .form-title { font-family: var(--font-d); font-size: 22px; letter-spacing: 3px; color: var(--white); margin-bottom: 24px; }
+  .form-title span { color: var(--red); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .form-row.single { grid-template-columns: 1fr; }
+  .form-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+  .form-group-inline { display: flex; flex-direction: column; gap: 8px; }
+  .form-textarea {
+    width: 100%; background: rgba(208,0,0,0.05);
+    border: 1px solid rgba(208,0,0,0.2); color: var(--white);
+    font-family: var(--font-b); font-size: 14px;
+    padding: 12px 16px; outline: none; resize: vertical; min-height: 80px;
+    transition: border-color 0.3s;
+  }
+  .form-textarea:focus { border-color: var(--red); box-shadow: 0 0 20px rgba(208,0,0,0.15); }
+  .form-select {
+    width: 100%; background: rgba(208,0,0,0.05);
+    border: 1px solid rgba(208,0,0,0.2); color: var(--white);
+    font-family: var(--font-m); font-size: 12px; letter-spacing: 2px;
+    padding: 12px 16px; outline: none; cursor: pointer;
+    transition: border-color 0.3s;
+  }
+  .form-select:focus { border-color: var(--red); }
+  .form-select option { background: #1a0000; }
+  .submit-btn {
+    background: var(--red); color: var(--white); border: none;
+    font-family: var(--font-d); font-size: 18px; letter-spacing: 4px;
+    padding: 14px 40px; cursor: pointer; transition: all 0.3s;
+    box-shadow: 0 0 24px var(--red-glow);
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  }
+  .submit-btn:hover { background: var(--red-bright); box-shadow: 0 0 50px var(--red); }
+  .submit-btn.green-btn { background: var(--green); box-shadow: 0 0 24px rgba(0,212,106,0.3); }
+  .submit-btn.green-btn:hover { background: #00ff80; box-shadow: 0 0 50px rgba(0,212,106,0.5); color: #000; }
+
+  /* PRODUCT IMG PREVIEW */
+  .img-preview-wrap { position: relative; }
+  .img-preview {
+    width: 100%; height: 80px; object-fit: cover;
+    display: none; border: 1px solid rgba(208,0,0,0.2); margin-top: 8px;
+  }
+
+  /* EDIT MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+    z-index: 5000; display: none; align-items: center; justify-content: center;
+    padding: 20px; overflow-y: auto;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: rgba(12,0,0,0.98); border: 1px solid rgba(208,0,0,0.4);
+    padding: 36px; width: 100%; max-width: 560px;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+    box-shadow: 0 0 80px rgba(208,0,0,0.2);
+    animation: modalIn 0.3s ease;
+  }
+  @keyframes modalIn { from{transform:scale(0.9);opacity:0} to{transform:scale(1);opacity:1} }
+  .modal-title { font-family: var(--font-d); font-size: 24px; letter-spacing: 4px; color: var(--red); margin-bottom: 24px; }
+  .modal-btns { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+  .modal-save { background: var(--red); color: var(--white); border: none; padding: 12px 28px; font-family: var(--font-d); font-size: 16px; letter-spacing: 3px; cursor: pointer; transition: all 0.3s; }
+  .modal-save:hover { background: var(--red-bright); }
+  .modal-cancel { background: transparent; border: 1px solid rgba(255,255,255,0.2); color: var(--gray); padding: 12px 28px; font-family: var(--font-d); font-size: 16px; letter-spacing: 3px; cursor: pointer; transition: all 0.3s; }
+  .modal-cancel:hover { border-color: var(--gray); color: var(--white); }
+
+  /* TOAST */
+  .toast {
+    position: fixed; top: 24px; right: 24px;
+    background: rgba(10,0,0,0.95); border: 1px solid var(--red);
+    padding: 14px 24px; font-family: var(--font-m); font-size: 12px; letter-spacing: 2px;
+    z-index: 9000; transform: translateX(120%);
+    transition: transform 0.3s ease; box-shadow: 0 0 30px var(--red-glow);
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  }
+  .toast.show { transform: translateX(0); }
+  .toast.green { border-color: var(--green); box-shadow: 0 0 30px rgba(0,212,106,0.2); color: var(--green); }
+  .toast.red-t { border-color: var(--red); color: var(--red); }
+
+  /* IMG COL */
+  .td-img { width: 60px; height: 40px; object-fit: cover; border: 1px solid rgba(208,0,0,0.2); }
+  .td-img-placeholder { width: 60px; height: 40px; background: rgba(208,0,0,0.1); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+  @media (max-width: 768px) {
+    .sidebar { width: 60px; }
+    .sidebar-logo, .nav-item span, .sidebar-logo-sub, .sidebar-footer { display: none; }
+    .nav-item { padding: 16px; justify-content: center; }
+    .form-row { grid-template-columns: 1fr; }
+    .form-row.triple { grid-template-columns: 1fr; }
+  }
+
+  .order-status-select {
+    background: transparent; border: 1px solid rgba(255,255,255,0.15);
+    color: var(--white); font-family: var(--font-m); font-size: 10px;
+    padding: 4px 8px; cursor: pointer; letter-spacing: 2px;
+  }
+  .order-status-select option { background: #1a0000; }
+
+  /* PRODUCT CARD VIEW */
+  .prod-card {
+    background: rgba(12,0,0,0.9);
+    border: 1px solid rgba(208,0,0,0.15);
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+  }
+  .prod-card:hover { border-color: rgba(208,0,0,0.5); transform: translateY(-4px); box-shadow: 0 12px 40px rgba(208,0,0,0.15); }
+  .prod-card-img {
+    width: 100%; height: 160px; object-fit: cover;
+    display: block; filter: brightness(0.85);
+    transition: filter 0.3s, transform 0.4s;
+  }
+  .prod-card:hover .prod-card-img { filter: brightness(1); transform: scale(1.04); }
+  .prod-card-img-wrap { overflow: hidden; position: relative; }
+  .prod-card-placeholder {
+    width: 100%; height: 160px;
+    background: linear-gradient(135deg, rgba(208,0,0,0.08), rgba(0,0,0,0.5));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3.5rem; color: rgba(208,0,0,0.25);
+  }
+  .prod-card-badge-img {
+    position: absolute; top: 10px; right: 10px;
+    font-family: var(--font-m); font-size: 9px; letter-spacing: 2px;
+    padding: 3px 10px; background: rgba(208,0,0,0.85); color: var(--white);
+    border: 1px solid var(--red);
+  }
+  .prod-card-body { padding: 16px; }
+  .prod-card-id { font-family: var(--font-m); font-size: 9px; letter-spacing: 2px; color: rgba(208,0,0,0.5); margin-bottom: 6px; }
+  .prod-card-name { font-family: var(--font-d); font-size: 20px; letter-spacing: 3px; color: var(--white); margin-bottom: 6px; }
+  .prod-card-desc { font-family: var(--font-b); font-size: 12px; color: var(--gray); line-height: 1.5; margin-bottom: 12px; }
+  .prod-card-price { font-family: var(--font-d); font-size: 26px; color: var(--red); text-shadow: 0 0 16px var(--red-glow); margin-bottom: 14px; }
+  .prod-card-actions { display: flex; gap: 8px; }
+  .prod-card-actions .action-btn { flex: 1; text-align: center; }
+
+  /* ─── CONTACTS PANEL STYLES ─── */
+  .contacts-section {
+    background: rgba(12,0,0,0.8); border: 1px solid rgba(208,0,0,0.15);
+    padding: 28px; margin-bottom: 24px;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  }
+  .contacts-section-title {
+    font-family: var(--font-m); font-size: 11px; letter-spacing: 4px; color: var(--red);
+    margin-bottom: 20px; text-transform: uppercase;
+    border-bottom: 1px solid rgba(208,0,0,0.15); padding-bottom: 12px;
+  }
+  .contacts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .contact-field { display: flex; flex-direction: column; gap: 8px; }
+  .contact-field-label { font-family: var(--font-m); font-size: 10px; letter-spacing: 3px; color: rgba(208,0,0,0.7); }
+  .custom-contact-row {
+    display: grid; grid-template-columns: 1fr 2fr 2fr auto; gap: 10px;
+    align-items: center; margin-bottom: 10px;
+  }
+  .custom-contact-row .form-input { margin: 0; }
+  .btn-remove-custom {
+    background: rgba(208,0,0,0.2); border: 1px solid rgba(208,0,0,0.4); color: var(--red);
+    font-family: var(--font-m); font-size: 14px; padding: 8px 12px;
+    cursor: pointer; transition: all 0.2s; flex-shrink: 0;
+  }
+  .btn-remove-custom:hover { background: rgba(208,0,0,0.4); }
+  .contacts-btns { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; align-items: center; }
+
+  /* ─── CATEGORIES PANEL ─── */
+  .cat-list { margin-bottom: 24px; }
+  .cat-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px; margin-bottom: 2px;
+    background: rgba(12,0,0,0.8); border: 1px solid rgba(208,0,0,0.1);
+    transition: border-color 0.2s;
+  }
+  .cat-row:hover { border-color: rgba(208,0,0,0.3); }
+  .cat-row-handle {
+    color: var(--gray); cursor: grab; font-size: 16px; user-select: none;
+    padding: 0 4px;
+  }
+  .cat-row-handle:active { cursor: grabbing; }
+  .cat-row-name {
+    flex: 1; font-family: var(--font-b); font-size: 15px; font-weight: 600; letter-spacing: 2px;
+    color: var(--white);
+  }
+  .cat-row-count { font-family: var(--font-m); font-size: 10px; letter-spacing: 2px; color: var(--gray); }
+  .cat-row-actions { display: flex; gap: 8px; }
+  .cat-empty-msg {
+    font-family: var(--font-m); font-size: 11px; letter-spacing: 3px; color: var(--gray);
+    text-align: center; padding: 32px;
+    border: 1px dashed rgba(208,0,0,0.15);
+  }
+
+  /* ─── ITEMS PANEL ─── */
+  .items-cat-header {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .items-cat-select {
+    background: rgba(208,0,0,0.05); border: 1px solid rgba(208,0,0,0.2);
+    color: var(--white); font-family: var(--font-m); font-size: 12px; letter-spacing: 2px;
+    padding: 10px 14px; outline: none; cursor: pointer; flex: 1; min-width: 180px;
+  }
+  .items-cat-select option { background: #1a0000; }
+  .items-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px; margin-bottom: 24px;
+  }
+  .item-card {
+    background: rgba(12,0,0,0.9); border: 1px solid rgba(208,0,0,0.15);
+    overflow: hidden;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+    transition: border-color 0.3s;
+  }
+  .item-card:hover { border-color: rgba(208,0,0,0.4); }
+  .item-card-img { width: 100%; height: 140px; object-fit: cover; display: block; filter: brightness(0.85); }
+  .item-card-placeholder {
+    width: 100%; height: 140px; background: rgba(208,0,0,0.07);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem; color: rgba(208,0,0,0.2);
+  }
+  .item-card-body { padding: 14px; }
+  .item-card-cat { font-family: var(--font-m); font-size: 9px; letter-spacing: 2px; color: rgba(208,0,0,0.5); margin-bottom: 5px; }
+  .item-card-title { font-family: var(--font-d); font-size: 18px; letter-spacing: 3px; color: var(--white); margin-bottom: 5px; }
+  .item-card-desc { font-family: var(--font-b); font-size: 12px; color: var(--gray); line-height: 1.4; margin-bottom: 10px; }
+  .item-card-meta { font-family: var(--font-m); font-size: 9px; letter-spacing: 2px; color: rgba(255,204,0,0.6); margin-bottom: 10px; }
+  .item-card-actions { display: flex; gap: 8px; }
+  .item-card-actions .action-btn { flex: 1; text-align: center; }
+
+  /* ─── BACKUP PANEL ─── */
+  .backup-card {
+    background: rgba(12,0,0,0.8); border: 1px solid rgba(208,0,0,0.15);
+    padding: 28px; margin-bottom: 20px;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  }
+  .backup-title { font-family: var(--font-m); font-size: 11px; letter-spacing: 4px; color: var(--red); margin-bottom: 14px; }
+  .backup-desc { font-family: var(--font-b); font-size: 13px; color: var(--gray); margin-bottom: 18px; line-height: 1.5; }
+  .backup-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  #import-json-input { display: none; }
+
+  /* ─── BUY BUTTONS EDITOR ─── */
+  .buy-btns-section {
+    margin-top: 20px; border-top: 1px solid rgba(208,0,0,0.12); padding-top: 18px;
+  }
+  .buy-btns-label {
+    font-family: var(--font-m); font-size: 10px; letter-spacing: 4px; color: var(--red);
+    margin-bottom: 12px; display: flex; align-items: center; gap: 10px;
+  }
+  .buy-btn-row {
+    display: grid; grid-template-columns: 1fr 2fr auto; gap: 10px;
+    align-items: center; margin-bottom: 10px;
+    background: rgba(208,0,0,0.04); border: 1px solid rgba(208,0,0,0.08);
+    padding: 10px 12px;
+  }
+  .buy-btn-row .form-input { margin: 0; }
+  .btn-remove-buy {
+    background: rgba(208,0,0,0.18); border: 1px solid rgba(208,0,0,0.35); color: var(--red);
+    font-family: var(--font-m); font-size: 15px; padding: 8px 12px;
+    cursor: pointer; transition: all 0.2s; flex-shrink: 0; line-height: 1;
+  }
+  .btn-remove-buy:hover { background: rgba(208,0,0,0.38); }
+  .buy-btn-hint { font-family: var(--font-m); font-size: 9px; letter-spacing: 2px; color: var(--gray); }
+  .buy-btns-empty { font-family: var(--font-m); font-size: 10px; letter-spacing: 2px; color: rgba(255,255,255,0.15); padding: 10px 0; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-title">ADMIN</div>
+    <div class="login-sub">// TOKYO SQUAD DASHBOARD //</div>
+    <div class="form-group">
+      <label class="form-label">ПАРОЛЬ</label>
+      <input type="password" class="form-input" id="pwd-input" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()">ВОЙТИ</button>
+    <div class="login-err" id="login-err"></div>
+  </div>
+</div>
+
+<!-- ADMIN APP -->
+<div id="admin-app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-main"><span>TOKYO</span> SQUAD</div>
+      <div class="sidebar-logo-sub">ADMIN PANEL</div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-item active" onclick="showPanel('dashboard', this)">
+        <span class="nav-icon">📊</span><span>Дашборд</span>
+      </div>
+      <div class="nav-item" onclick="showPanel('products', this)">
+        <span class="nav-icon">📦</span><span>Товары</span>
+      </div>
+      <div class="nav-item" onclick="showPanel('orders', this)">
+        <span class="nav-icon">🛒</span><span>Заказы</span>
+      </div>
+      <div class="nav-item" onclick="showPanel('add', this)">
+        <span class="nav-icon">➕</span><span>Добавить</span>
+      </div>
+      <div class="nav-item" onclick="showPanel('contacts', this)">
+        <span class="nav-icon">📡</span><span>Контакты</span>
+      </div>
+      <div class="nav-item" onclick="showPanel('categories', this)">
+        <span class="nav-icon">🗂</span><span>Категории</span>
+      </div>
+      <div class="nav-item" onclick="showPanel('items', this)">
+        <span class="nav-icon">📁</span><span>Контент</span>
+      </div>
+      <div class="nav-item" onclick="showPanel('about', this)">
+        <span class="nav-icon">🏯</span><span>О нас</span>
+      </div>
+      <div class="nav-item" onclick="showPanel('backup', this)">
+        <span class="nav-icon">💾</span><span>Бэкап</span>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="doLogout()">ВЫЙТИ</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main-content">
+
+    <!-- DASHBOARD -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="page-header">
+        <div class="page-title">DASH<span>BOARD</span></div>
+        <div class="page-sub">// ОБЗОР СИСТЕМЫ //</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-card-num" id="dash-products">0</div>
+          <div class="stat-card-label">ТОВАРОВ</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-num" id="dash-orders">0</div>
+          <div class="stat-card-label">ЗАКАЗОВ</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-num" id="dash-pending">0</div>
+          <div class="stat-card-label">ОЖИДАЮТ</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-num" id="dash-delivered">0</div>
+          <div class="stat-card-label">ВЫДАНО</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-num" id="dash-cats">0</div>
+          <div class="stat-card-label">КАТЕГОРИЙ</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-num" id="dash-items">0</div>
+          <div class="stat-card-label">МАТЕРИАЛОВ</div>
+        </div>
+      </div>
+      <div style="background:rgba(12,0,0,0.8);border:1px solid rgba(208,0,0,0.15);padding:24px;">
+        <div style="font-family:var(--font-m);font-size:11px;letter-spacing:4px;color:var(--red);margin-bottom:16px;">// ПОСЛЕДНИЕ ЗАКАЗЫ //</div>
+        <div id="dash-recent-orders"></div>
+      </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="panel" id="panel-products">
+      <div class="page-header">
+        <div class="page-title">ТО<span>ВАРЫ</span></div>
+        <div class="page-sub">// УПРАВЛЕНИЕ КАТАЛОГОМ //</div>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:20px;align-items:center;flex-wrap:wrap;">
+        <button class="action-btn action-btn-green" id="btn-table-view" onclick="setView('table')">☰ ТАБЛИЦА</button>
+        <button class="action-btn action-btn-yellow" id="btn-card-view" onclick="setView('cards')">⊞ КАРТОЧКИ</button>
+        <div style="font-family:var(--font-m);font-size:10px;letter-spacing:3px;color:var(--gray);margin-left:auto;" id="products-count">0 ТОВАРОВ</div>
+      </div>
+      <div id="view-table">
+        <div class="table-wrap">
+          <table class="data-table" id="products-table">
+            <thead>
+              <tr>
+                <th>ФОТО</th><th>ID</th><th>НАЗВАНИЕ</th><th>ЦЕНА</th><th>МЕТКА</th><th>КНОПКИ</th><th>ДЕЙСТВИЯ</th>
+              </tr>
+            </thead>
+            <tbody id="products-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="view-cards" style="display:none;">
+        <div id="products-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;"></div>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="panel" id="panel-orders">
+      <div class="page-header">
+        <div class="page-title">ЗА<span>КАЗЫ</span></div>
+        <div class="page-sub">// УПРАВЛЕНИЕ ЗАКАЗАМИ //</div>
+      </div>
+      <div style="margin-bottom:16px;">
+        <button class="action-btn action-btn-yellow" onclick="addTestOrder()">+ ТЕСТ ЗАКАЗ</button>
+        <button class="action-btn action-btn-red" onclick="clearOrders()">ОЧИСТИТЬ</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID ЗАКАЗА</th>
+              <th>ТОВАР</th>
+              <th>ПОКУПАТЕЛЬ</th>
+              <th>СУММА</th>
+              <th>СТАТУС</th>
+              <th>ДАТА</th>
+              <th>ДЕЙСТВИЯ</th>
+            </tr>
+          </thead>
+          <tbody id="orders-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ADD PRODUCT -->
+    <div class="panel" id="panel-add">
+      <div class="page-header">
+        <div class="page-title">ДОБАВИТЬ <span>ТОВАР</span></div>
+        <div class="page-sub">// НОВАЯ ПОЗИЦИЯ //</div>
+      </div>
+      <div class="add-form">
+        <div class="form-title">НОВАЯ <span>СБОРКА</span></div>
+        <div class="form-row">
+          <div class="form-group-inline">
+            <label class="form-label">НАЗВАНИЕ *</label>
+            <input type="text" class="form-input" id="new-name" placeholder="TOKYO DRIFT">
+          </div>
+          <div class="form-group-inline">
+            <label class="form-label">ЦЕНА *</label>
+            <input type="text" class="form-input" id="new-price" placeholder="499 ₽">
+          </div>
+        </div>
+        <div class="form-row single">
+          <div class="form-group-inline">
+            <label class="form-label">ОПИСАНИЕ *</label>
+            <textarea class="form-textarea" id="new-desc" placeholder="Описание сборки..."></textarea>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group-inline">
+            <label class="form-label">МЕТКА (BADGE)</label>
+            <input type="text" class="form-input" id="new-badge" placeholder="НОВИНКА / ХИТ / PREMIUM">
+          </div>
+          <div class="form-group-inline">
+            <label class="form-label">ФОТО (URL)</label>
+            <input type="text" class="form-input" id="new-img" placeholder="https://...jpg">
+          </div>
+        </div>
+        <div class="form-row single">
+          <div class="form-group-inline">
+            <label class="form-label">КАТЕГОРИЯ (необязательно)</label>
+            <select class="form-select" id="new-prod-cat">
+              <option value="">— БЕЗ КАТЕГОРИИ (раздел «ТОВАРЫ») —</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:8px;">
+          <button class="submit-btn" onclick="addProduct()">ДОБАВИТЬ ТОВАР</button>
+        </div>
+        <!-- BUY BUTTONS -->
+        <div class="buy-btns-section">
+          <div class="buy-btns-label">
+            // КНОПКИ ПОКУПКИ //
+            <button class="action-btn action-btn-blue" style="margin-left:auto;" onclick="addBuyBtnRow('new-buy-btns')">+ ДОБАВИТЬ КНОПКУ</button>
+          </div>
+          <div class="buy-btn-hint" style="margin-bottom:10px;">Например: «КУПИТЬ В VK» → https://vk.com/...</div>
+          <div id="new-buy-btns"></div>
+          <div class="buy-btns-empty" id="new-buy-btns-empty">Нет кнопок покупки — нажмите «+ ДОБАВИТЬ КНОПКУ»</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ CONTACTS PANEL ═══ -->
+    <div class="panel" id="panel-contacts">
+      <div class="page-header">
+        <div class="page-title">КОН<span>ТАКТЫ</span></div>
+        <div class="page-sub">// УПРАВЛЕНИЕ КОНТАКТАМИ //</div>
+      </div>
+
+      <div class="contacts-section">
+        <div class="contacts-section-title">// ОСНОВНЫЕ КАНАЛЫ //</div>
+        <div class="contacts-grid">
+          <div class="contact-field">
+            <div class="contact-field-label">✈ TELEGRAM (КАНАЛ)</div>
+            <input type="text" class="form-input" id="ct-telegram" placeholder="@TokyoSquadX">
+          </div>
+          <div class="contact-field">
+            <div class="contact-field-label">🎮 DISCORD</div>
+            <input type="text" class="form-input" id="ct-discord" placeholder="discord.gg/example">
+          </div>
+          <div class="contact-field">
+            <div class="contact-field-label">💬 ВКОНТАКТЕ</div>
+            <input type="text" class="form-input" id="ct-vk" placeholder="vk.com/example">
+          </div>
+          <div class="contact-field">
+            <div class="contact-field-label">✉ EMAIL</div>
+            <input type="text" class="form-input" id="ct-email" placeholder="info@tokyosquad.ru">
+          </div>
+        </div>
+      </div>
+
+      <div class="contacts-section">
+        <div class="contacts-section-title">// ПЕРСОНАЛ //</div>
+        <div class="contacts-grid">
+          <div class="contact-field">
+            <div class="contact-field-label">⚔ МЕНЕДЖЕР (НИК)</div>
+            <input type="text" class="form-input" id="ct-manager" placeholder="@NiteboiX">
+          </div>
+          <div class="contact-field">
+            <div class="contact-field-label">🛡 ПОДДЕРЖКА (НИК)</div>
+            <input type="text" class="form-input" id="ct-support" placeholder="@SupportNick">
+          </div>
+        </div>
+      </div>
+
+      <div class="contacts-section">
+        <div class="contacts-section-title">// ДОПОЛНИТЕЛЬНЫЕ КОНТАКТЫ //</div>
+        <div id="custom-contacts-list"></div>
+        <button class="action-btn action-btn-blue" onclick="addCustomContact()" style="margin-top:8px;">+ ДОБАВИТЬ ПОЛЕ</button>
+      </div>
+
+      <div class="contacts-btns">
+        <button class="submit-btn" onclick="saveContacts()">СОХРАНИТЬ</button>
+        <button class="submit-btn" style="background:transparent;border:1px solid rgba(208,0,0,0.4);color:var(--red);box-shadow:none;" onclick="resetContacts()">СБРОСИТЬ</button>
+      </div>
+    </div>
+
+    <!-- ═══ CATEGORIES PANEL ═══ -->
+    <div class="panel" id="panel-categories">
+      <div class="page-header">
+        <div class="page-title">КА<span>ТЕГОРИИ</span></div>
+        <div class="page-sub">// УПРАВЛЕНИЕ РАЗДЕЛАМИ КАТАЛОГА //</div>
+      </div>
+
+      <div class="add-form" style="margin-bottom:24px;">
+        <div class="form-title">НОВАЯ <span>КАТЕГОРИЯ</span></div>
+        <div class="form-row" style="align-items:flex-end;">
+          <div class="form-group-inline">
+            <label class="form-label">НАЗВАНИЕ КАТЕГОРИИ *</label>
+            <input type="text" class="form-input" id="new-cat-name" placeholder="Скины / Моды / Конфиги" onkeydown="if(event.key==='Enter')addCategory()">
+          </div>
+          <div>
+            <button class="submit-btn" onclick="addCategory()">ДОБАВИТЬ</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-family:var(--font-m);font-size:11px;letter-spacing:4px;color:var(--red);margin-bottom:14px;">// СПИСОК КАТЕГОРИЙ //</div>
+      <div class="cat-list" id="cat-list"></div>
+    </div>
+
+    <!-- ═══ ITEMS / CONTENT PANEL ═══ -->
+    <div class="panel" id="panel-items">
+      <div class="page-header">
+        <div class="page-title">КОН<span>ТЕНТ</span></div>
+        <div class="page-sub">// МАТЕРИАЛЫ В КАТЕГОРИЯХ //</div>
+      </div>
+
+      <div class="add-form" style="margin-bottom:24px;">
+        <div class="form-title">ДОБАВИТЬ <span>МАТЕРИАЛ</span></div>
+        <div class="form-row">
+          <div class="form-group-inline">
+            <label class="form-label">КАТЕГОРИЯ *</label>
+            <select class="form-select" id="new-item-cat">
+              <option value="">— ВЫБЕРИТЕ КАТЕГОРИЮ —</option>
+            </select>
+          </div>
+          <div class="form-group-inline">
+            <label class="form-label">НАЗВАНИЕ *</label>
+            <input type="text" class="form-input" id="new-item-title" placeholder="Название материала">
+          </div>
+        </div>
+        <div class="form-row single">
+          <div class="form-group-inline">
+            <label class="form-label">ОПИСАНИЕ *</label>
+            <textarea class="form-textarea" id="new-item-desc" placeholder="Описание..."></textarea>
+          </div>
+        </div>
+        <div class="form-row triple">
+          <div class="form-group-inline">
+            <label class="form-label">СКРИНШОТ (URL)</label>
+            <input type="text" class="form-input" id="new-item-img" placeholder="https://...jpg">
+          </div>
+          <div class="form-group-inline">
+            <label class="form-label">ССЫЛКА ДЛЯ СКАЧИВАНИЯ</label>
+            <input type="text" class="form-input" id="new-item-link" placeholder="https://...">
+          </div>
+          <div class="form-group-inline">
+            <label class="form-label">ВЕРСИЯ</label>
+            <input type="text" class="form-input" id="new-item-version" placeholder="v1.0.0">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group-inline">
+            <label class="form-label">МЕТКА (BADGE)</label>
+            <input type="text" class="form-input" id="new-item-badge" placeholder="ХИТ / НОВИНКА / TOP">
+          </div>
+        </div>
+        <div style="margin-top:8px;">
+          <button class="submit-btn green-btn" onclick="addItem()">ДОБАВИТЬ МАТЕРИАЛ</button>
+        </div>
+      </div>
+
+      <!-- Filter & list -->
+      <div class="items-cat-header">
+        <div style="font-family:var(--font-m);font-size:11px;letter-spacing:4px;color:var(--red);">// МАТЕРИАЛЫ //</div>
+        <select class="items-cat-select" id="filter-item-cat" onchange="renderItems()">
+          <option value="">ВСЕ КАТЕГОРИИ</option>
+        </select>
+        <div style="font-family:var(--font-m);font-size:10px;letter-spacing:3px;color:var(--gray);" id="items-count">0 МАТЕРИАЛОВ</div>
+      </div>
+      <div class="items-grid" id="items-grid"></div>
+    </div>
+
+    <!-- ═══ О НАС PANEL ═══ -->
+    <div class="panel" id="panel-about">
+      <div class="page-header">
+        <div class="page-title">О <span>НАС</span></div>
+        <div class="page-sub">// ТЕКСТ НА ГЛАВНОЙ СТРАНИЦЕ //</div>
+      </div>
+
+      <div class="contacts-section">
+        <div class="contacts-section-title">// ТЕКСТ БЛОКА «О НАС» //</div>
+        <div class="form-group-inline" style="margin-bottom:20px;">
+          <label class="form-label" style="margin-bottom:8px;">ТЕКСТ</label>
+          <textarea class="form-textarea" id="about-textarea" rows="6" style="min-height:140px;font-size:15px;line-height:1.7;" placeholder="Введите текст раздела «О нас»..."></textarea>
+        </div>
+        <div style="font-family:var(--font-m);font-size:10px;letter-spacing:3px;color:var(--gray);margin-bottom:20px;">
+          Этот текст отображается в блоке «О НАС» на главной странице сайта.
+        </div>
+        <div class="contacts-btns">
+          <button class="submit-btn" onclick="saveAbout()">СОХРАНИТЬ</button>
+          <button class="submit-btn" style="background:transparent;border:1px solid rgba(208,0,0,0.4);color:var(--red);box-shadow:none;" onclick="resetAbout()">СБРОСИТЬ</button>
+        </div>
+      </div>
+
+      <div class="contacts-section" style="margin-top:0;">
+        <div class="contacts-section-title">// ПРЕДПРОСМОТР //</div>
+        <div id="about-preview" style="font-family:'Rajdhani',sans-serif;font-size:15px;line-height:1.8;color:#cce4f0;padding:16px;background:rgba(0,212,255,0.03);border:1px solid rgba(0,212,255,0.08);">
+          Здесь вы можете приобрести сборки и скачать модификации, не переживая за безопасность. Все файлы тщательно проверяются на наличие вредоносного ПО, ратников и других угроз.
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ BACKUP PANEL ═══ -->
+    <div class="panel" id="panel-backup">
+      <div class="page-header">
+        <div class="page-title">БЭК<span>АП</span></div>
+        <div class="page-sub">// ЭКСПОРТ И ИМПОРТ ДАННЫХ //</div>
+      </div>
+
+      <div class="backup-card">
+        <div class="backup-title">// ЭКСПОРТ //</div>
+        <div class="backup-desc">Сохранить все данные (товары, заказы, контакты, категории, материалы) в JSON файл.</div>
+        <div class="backup-btns">
+          <button class="submit-btn" onclick="exportBackup()">⬇ СКАЧАТЬ БЭКАП</button>
+        </div>
+      </div>
+
+      <div class="backup-card">
+        <div class="backup-title">// ИМПОРТ //</div>
+        <div class="backup-desc">Загрузить данные из ранее сохранённого JSON файла. Внимание: текущие данные будут заменены.</div>
+        <div class="backup-btns">
+          <button class="submit-btn" style="background:rgba(0,120,255,0.3);box-shadow:none;border:1px solid rgba(0,120,255,0.5);" onclick="document.getElementById('import-json-input').click()">⬆ ЗАГРУЗИТЬ БЭКАП</button>
+          <input type="file" id="import-json-input" accept=".json" onchange="importBackup(this)">
+        </div>
+      </div>
+
+      <div class="backup-card">
+        <div class="backup-title">// СБРОС ДАННЫХ //</div>
+        <div class="backup-desc">Полная очистка всех данных. Это действие необратимо.</div>
+        <div class="backup-btns">
+          <button class="submit-btn" style="background:transparent;border:1px solid var(--red);box-shadow:none;" onclick="resetAllData()">⚠ ОЧИСТИТЬ ВСЁ</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-content -->
+</div><!-- /admin-app -->
+
+<!-- EDIT PRODUCT MODAL -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal-box">
+    <div class="modal-title">РЕДАКТИРОВАТЬ ТОВАР</div>
+    <input type="hidden" id="edit-id">
+    <div class="form-row">
+      <div class="form-group-inline">
+        <label class="form-label">НАЗВАНИЕ</label>
+        <input type="text" class="form-input" id="edit-name">
+      </div>
+      <div class="form-group-inline">
+        <label class="form-label">ЦЕНА</label>
+        <input type="text" class="form-input" id="edit-price">
+      </div>
+    </div>
+    <div class="form-group-inline" style="margin-bottom:16px;">
+      <label class="form-label">ОПИСАНИЕ</label>
+      <textarea class="form-textarea" id="edit-desc"></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group-inline">
+        <label class="form-label">МЕТКА</label>
+        <input type="text" class="form-input" id="edit-badge">
+      </div>
+      <div class="form-group-inline">
+        <label class="form-label">ФОТО URL</label>
+        <input type="text" class="form-input" id="edit-img">
+      </div>
+    </div>
+    <div class="form-group-inline" style="margin-bottom:16px;">
+      <label class="form-label">КАТЕГОРИЯ (необязательно)</label>
+      <select class="form-select" id="edit-prod-cat">
+        <option value="">— БЕЗ КАТЕГОРИИ (раздел «ТОВАРЫ») —</option>
+      </select>
+    </div>
+    <!-- BUY BUTTONS in edit modal -->
+    <div class="buy-btns-section">
+      <div class="buy-btns-label">
+        // КНОПКИ ПОКУПКИ //
+        <button class="action-btn action-btn-blue" style="margin-left:auto;" onclick="addBuyBtnRow('edit-buy-btns')">+ ДОБАВИТЬ</button>
+      </div>
+      <div class="buy-btn-hint" style="margin-bottom:10px;">НАЗВАНИЕ КНОПКИ / URL</div>
+      <div id="edit-buy-btns"></div>
+      <div class="buy-btns-empty" id="edit-buy-btns-empty" style="display:none;">Нет кнопок покупки</div>
+    </div>
+    <div class="modal-btns">
+      <button class="modal-save" onclick="saveEdit()">СОХРАНИТЬ</button>
+      <button class="modal-cancel" onclick="closeModal('edit-modal')">ОТМЕНА</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT CATEGORY MODAL -->
+<div class="modal-overlay" id="edit-cat-modal">
+  <div class="modal-box">
+    <div class="modal-title">ПЕРЕИМЕНОВАТЬ КАТЕГОРИЮ</div>
+    <input type="hidden" id="edit-cat-id">
+    <div class="form-group-inline" style="margin-bottom:24px;">
+      <label class="form-label">НОВОЕ НАЗВАНИЕ</label>
+      <input type="text" class="form-input" id="edit-cat-name" onkeydown="if(event.key==='Enter')saveCatEdit()">
+    </div>
+    <div class="modal-btns">
+      <button class="modal-save" onclick="saveCatEdit()">СОХРАНИТЬ</button>
+      <button class="modal-cancel" onclick="closeModal('edit-cat-modal')">ОТМЕНА</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT ITEM MODAL -->
+<div class="modal-overlay" id="edit-item-modal">
+  <div class="modal-box">
+    <div class="modal-title">РЕДАКТИРОВАТЬ МАТЕРИАЛ</div>
+    <input type="hidden" id="edit-item-id">
+    <div class="form-row">
+      <div class="form-group-inline">
+        <label class="form-label">КАТЕГОРИЯ</label>
+        <select class="form-select" id="edit-item-cat"></select>
+      </div>
+      <div class="form-group-inline">
+        <label class="form-label">НАЗВАНИЕ</label>
+        <input type="text" class="form-input" id="edit-item-title">
+      </div>
+    </div>
+    <div class="form-group-inline" style="margin-bottom:16px;">
+      <label class="form-label">ОПИСАНИЕ</label>
+      <textarea class="form-textarea" id="edit-item-desc"></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group-inline">
+        <label class="form-label">СКРИНШОТ URL</label>
+        <input type="text" class="form-input" id="edit-item-img">
+      </div>
+      <div class="form-group-inline">
+        <label class="form-label">ССЫЛКА</label>
+        <input type="text" class="form-input" id="edit-item-link">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group-inline">
+        <label class="form-label">ВЕРСИЯ</label>
+        <input type="text" class="form-input" id="edit-item-version">
+      </div>
+      <div class="form-group-inline">
+        <label class="form-label">МЕТКА</label>
+        <input type="text" class="form-input" id="edit-item-badge">
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="modal-save" onclick="saveItemEdit()">СОХРАНИТЬ</button>
+      <button class="modal-cancel" onclick="closeModal('edit-item-modal')">ОТМЕНА</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const ADMIN_PASS  = 'tokyo2024';
+const PRODUCTS_KEY = 'ts_products';
+const ORDERS_KEY   = 'ts_orders';
+const CONTACTS_KEY = 'ts_contacts';
+const CATS_KEY     = 'ts_categories';
+const ITEMS_KEY    = 'ts_cat_items';
+const ABOUT_KEY    = 'ts_about_text';
+const DATA_VERSION = 'v3';
+
+if (localStorage.getItem('ts_data_version') !== DATA_VERSION) {
+  // Migrate without wiping categories/contacts/items
+  localStorage.setItem('ts_data_version', DATA_VERSION);
+}
+
+/* ─── GENERIC HELPERS ─── */
+function getLS(key, fallback) {
+  try { const s = localStorage.getItem(key); if (s) return JSON.parse(s); } catch(e) {}
+  return fallback;
+}
+function setLS(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+function getProducts()  { return getLS(PRODUCTS_KEY, []); }
+function saveProducts(p){ setLS(PRODUCTS_KEY, p); }
+function getOrders()    { return getLS(ORDERS_KEY, []); }
+function saveOrders(o)  { setLS(ORDERS_KEY, o); }
+function getContacts()  {
+  return getLS(CONTACTS_KEY, { telegram:'@TokyoSquadX', discord:'', vk:'', email:'', manager:'@NiteboiX', support:'', custom:[] });
+}
+function saveContacts(c){ setLS(CONTACTS_KEY, c); }
+function getCategories(){ return getLS(CATS_KEY, []); }
+function saveCategories(c){ setLS(CATS_KEY, c); }
+function getCatItems()  { return getLS(ITEMS_KEY, []); }
+function saveCatItems(i){ setLS(ITEMS_KEY, i); }
+
+function genId(prefix) { return (prefix || 'id') + Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
+
+/* ─── LOGIN ─── */
+function doLogin() {
+  const val = document.getElementById('pwd-input').value;
+  if (val === ADMIN_PASS) {
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('admin-app').classList.add('visible');
+    refreshAll();
+    loadContactsForm();
+    renderCategories();
+    renderItems();
+    populateCatSelects();
+    populateProdCatSelect('new-prod-cat', '');
+  } else {
+    document.getElementById('login-err').textContent = 'НЕВЕРНЫЙ ПАРОЛЬ';
+    document.getElementById('pwd-input').value = '';
+  }
+}
+function doLogout() {
+  document.getElementById('admin-app').classList.remove('visible');
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('pwd-input').value = '';
+}
+
+/* ─── PANELS ─── */
+function showPanel(id, navEl) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  if (navEl) navEl.classList.add('active');
+  refreshAll();
+  if (id === 'contacts') loadContactsForm();
+  if (id === 'categories') renderCategories();
+  if (id === 'items') { renderItems(); populateCatSelects(); }
+  if (id === 'add') populateProdCatSelect('new-prod-cat', '');
+  if (id === 'about') loadAboutForm();
+}
+
+function refreshAll() {
+  renderProducts();
+  renderOrders();
+  renderDashboard();
+}
+
+/* ─── DASHBOARD ─── */
+function renderDashboard() {
+  const products = getProducts();
+  const orders   = getOrders();
+  const cats     = getCategories();
+  const items    = getCatItems();
+  document.getElementById('dash-products').textContent  = products.length;
+  document.getElementById('dash-orders').textContent    = orders.length;
+  document.getElementById('dash-pending').textContent   = orders.filter(o => o.status === 'pending').length;
+  document.getElementById('dash-delivered').textContent = orders.filter(o => o.status === 'delivered').length;
+  document.getElementById('dash-cats').textContent      = cats.length;
+  document.getElementById('dash-items').textContent     = items.length;
+
+  const recent = orders.slice(-5).reverse();
+  const el = document.getElementById('dash-recent-orders');
+  if (!recent.length) {
+    el.innerHTML = '<div style="font-family:var(--font-m);font-size:11px;color:var(--gray);letter-spacing:2px;padding:16px 0;">НЕТ ЗАКАЗОВ</div>';
+    return;
+  }
+  el.innerHTML = recent.map(o => `
+    <div style="display:flex;align-items:center;gap:16px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);">
+      <span style="font-family:var(--font-m);font-size:11px;color:var(--gray);min-width:100px;">${o.id}</span>
+      <span style="font-family:var(--font-b);font-size:14px;font-weight:600;flex:1;">${o.product}</span>
+      <span class="badge badge-${o.status}">${statusLabel(o.status)}</span>
+    </div>
+  `).join('');
+}
+
+function statusLabel(s) {
+  return s === 'pending' ? 'ОЖИДАНИЕ' : s === 'paid' ? 'ОПЛАЧЕН' : 'ВЫДАН';
+}
+
+/* ─── VIEW TOGGLE ─── */
+var currentView = 'table';
+function setView(v) {
+  currentView = v;
+  document.getElementById('view-table').style.display = v === 'table' ? '' : 'none';
+  document.getElementById('view-cards').style.display = v === 'cards' ? '' : 'none';
+  document.getElementById('btn-table-view').style.opacity = v === 'table' ? '1' : '0.5';
+  document.getElementById('btn-card-view').style.opacity  = v === 'cards' ? '1' : '0.5';
+}
+
+const KANJI_LIST = ['刀','影','東','武','強','剣','龍','鬼','炎','風'];
+
+/* ─── PRODUCTS TABLE ─── */
+function renderProducts() {
+  const products = getProducts();
+  const countEl = document.getElementById('products-count');
+  if (countEl) countEl.textContent = products.length + ' ТОВАРОВ';
+
+  const tbody = document.getElementById('products-tbody');
+  tbody.innerHTML = products.length ? products.map(p => `
+    <tr>
+      <td>
+        ${p.img
+          ? `<img class="td-img" src="${p.img}" alt="${p.name}" onerror="this.style.display='none'">`
+          : `<div class="td-img-placeholder">東</div>`
+        }
+      </td>
+      <td><span style="font-family:var(--font-m);font-size:11px;color:rgba(208,0,0,0.6);">${p.id}</span></td>
+      <td>${p.name}</td>
+      <td><span style="color:var(--red);font-family:var(--font-d);font-size:18px;">${p.price}</span></td>
+      <td>${p.badge ? `<span class="badge badge-new">${p.badge}</span>` : '<span style="color:var(--gray);font-size:12px;">—</span>'}</td>
+      <td>
+        ${(p.buyButtons&&p.buyButtons.length) ? `<span style="font-family:var(--font-m);font-size:10px;letter-spacing:2px;color:var(--green);">● ${p.buyButtons.length} КНОПОК</span>` : '<span style="color:var(--gray);font-size:11px;">нет кнопок</span>'}
+      </td>
+      <td>
+        <button class="action-btn action-btn-yellow" onclick="openEdit('${p.id}')">ИЗМЕНИТЬ</button>
+        <button class="action-btn action-btn-red" onclick="deleteProduct('${p.id}')">УДАЛИТЬ</button>
+      </td>
+    </tr>
+  `).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--gray);font-family:var(--font-m);font-size:11px;letter-spacing:3px;padding:32px;">НЕТ ТОВАРОВ — ДОБАВЬТЕ В РАЗДЕЛЕ «ДОБАВИТЬ»</td></tr>';
+
+  const cardsGrid = document.getElementById('products-cards-grid');
+  cardsGrid.innerHTML = products.length ? products.map((p, i) => {
+    const kanji = KANJI_LIST[i % KANJI_LIST.length];
+    const imgBlock = p.img
+      ? `<div class="prod-card-img-wrap"><img class="prod-card-img" src="${p.img}" alt="${p.name}" onerror="this.parentNode.innerHTML='<div class=prod-card-placeholder>${kanji}</div>'">${p.badge ? `<div class="prod-card-badge-img">${p.badge}</div>` : ''}</div>`
+      : `<div class="prod-card-placeholder">${kanji}</div>`;
+    return `
+    <div class="prod-card">
+      ${imgBlock}
+      <div class="prod-card-body">
+        <div class="prod-card-id">${p.id}</div>
+        <div class="prod-card-name">${p.name}</div>
+        <div class="prod-card-desc">${p.desc || '—'}</div>
+        <div class="prod-card-price">${p.price}</div>
+        ${(p.buyButtons&&p.buyButtons.length) ? `<div style="margin-bottom:10px;font-family:var(--font-m);font-size:9px;letter-spacing:2px;color:var(--green);">● ${p.buyButtons.length} КНОПОК ПОКУПКИ: ${p.buyButtons.map(b=>b.label).join(' / ')}</div>` : ''}
+        <div class="prod-card-actions">
+          <button class="action-btn action-btn-yellow" onclick="openEdit('${p.id}')">✏ ИЗМЕНИТЬ</button>
+          <button class="action-btn action-btn-red" onclick="deleteProduct('${p.id}')">✕ УДАЛИТЬ</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('') : '<div style="grid-column:1/-1;text-align:center;padding:3rem;font-family:var(--font-m);font-size:11px;letter-spacing:3px;color:var(--gray);">НЕТ ТОВАРОВ</div>';
+}
+
+/* ─── ORDERS TABLE ─── */
+function renderOrders() {
+  const orders = getOrders();
+  const tbody = document.getElementById('orders-tbody');
+  if (!orders.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--gray);font-family:var(--font-m);font-size:11px;letter-spacing:3px;padding:32px;">НЕТ ЗАКАЗОВ</td></tr>';
+    return;
+  }
+  tbody.innerHTML = [...orders].reverse().map(o => `
+    <tr>
+      <td><span style="font-family:var(--font-m);font-size:11px;color:var(--gray);">${o.id}</span></td>
+      <td>${o.product}</td>
+      <td><a href="https://t.me/${o.buyer.replace('@','')}" target="_blank" style="color:var(--red);text-decoration:none;">${o.buyer}</a></td>
+      <td><span style="color:var(--red);font-family:var(--font-d);font-size:18px;">${o.price}</span></td>
+      <td>
+        <select class="order-status-select" onchange="updateOrderStatus('${o.id}', this.value)">
+          <option value="pending" ${o.status==='pending'?'selected':''}>ОЖИДАНИЕ</option>
+          <option value="paid" ${o.status==='paid'?'selected':''}>ОПЛАЧЕН</option>
+          <option value="delivered" ${o.status==='delivered'?'selected':''}>ВЫДАН</option>
+        </select>
+      </td>
+      <td><span style="font-family:var(--font-m);font-size:10px;color:var(--gray);">${o.date}</span></td>
+      <td>
+        ${o.status === 'paid' ? `<button class="action-btn action-btn-green" onclick="confirmDelivery('${o.id}')">✓ ВЫДАТЬ</button>` : ''}
+        <button class="action-btn action-btn-red" onclick="deleteOrder('${o.id}')">✕</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function updateOrderStatus(id, status) {
+  const orders = getOrders();
+  const o = orders.find(o => o.id === id);
+  if (o) { o.status = status; saveOrders(orders); renderOrders(); renderDashboard(); }
+  if (status === 'delivered') showToast('✓ СБОРКА ВЫДАНА', 'green');
+  if (status === 'paid') showToast('💳 ОПЛАТА ПОДТВЕРЖДЕНА', 'green');
+}
+
+function confirmDelivery(id) { updateOrderStatus(id, 'delivered'); }
+
+function deleteOrder(id) {
+  if (!confirm('Удалить заказ?')) return;
+  const orders = getOrders().filter(o => o.id !== id);
+  saveOrders(orders); renderOrders(); renderDashboard();
+  showToast('ЗАКАЗ УДАЛЁН');
+}
+
+function clearOrders() {
+  if (!confirm('Очистить все заказы?')) return;
+  saveOrders([]); renderOrders(); renderDashboard();
+  showToast('ВСЕ ЗАКАЗЫ УДАЛЕНЫ');
+}
+
+function addTestOrder() {
+  const products = getProducts();
+  if (!products.length) { showToast('НЕТ ТОВАРОВ'); return; }
+  const p = products[Math.floor(Math.random() * products.length)];
+  const orders = getOrders();
+  orders.push({
+    id: 'ORD' + Date.now().toString().slice(-6),
+    product: p.name,
+    buyer: '@user_' + Math.floor(Math.random() * 9999),
+    price: p.price,
+    status: 'pending',
+    date: new Date().toLocaleDateString('ru-RU')
+  });
+  saveOrders(orders); renderOrders(); renderDashboard();
+  showToast('ТЕСТ ЗАКАЗ ДОБАВЛЕН', 'green');
+}
+
+/* ─── ADD PRODUCT ─── */
+function addProduct() {
+  const name  = document.getElementById('new-name').value.trim();
+  const price = document.getElementById('new-price').value.trim();
+  const desc  = document.getElementById('new-desc').value.trim();
+  const badge = document.getElementById('new-badge').value.trim();
+  const img   = document.getElementById('new-img').value.trim();
+  const catId = document.getElementById('new-prod-cat').value.trim();
+  if (!name || !price || !desc) { showToast('ЗАПОЛНИТЕ ОБЯЗАТЕЛЬНЫЕ ПОЛЯ'); return; }
+  const buyButtons = collectBuyBtns('new-buy-btns');
+  const products = getProducts();
+  const id = 'ts' + (Date.now().toString().slice(-6));
+  products.push({ id, name: name.toUpperCase(), desc, price, badge: badge.toUpperCase(), img, catId, buyButtons });
+  saveProducts(products);
+  ['new-name','new-price','new-desc','new-badge','new-img'].forEach(fid => document.getElementById(fid).value = '');
+  document.getElementById('new-prod-cat').value = '';
+  document.getElementById('new-buy-btns').innerHTML = '';
+  updateBuyBtnsEmpty('new-buy-btns');
+  renderProducts(); renderDashboard();
+  showToast('✓ ТОВАР ДОБАВЛЕН', 'green');
+}
+
+/* ─── EDIT PRODUCT ─── */
+function openEdit(id) {
+  const p = getProducts().find(p => p.id === id);
+  if (!p) return;
+  populateProdCatSelect('edit-prod-cat', p.catId || '');
+  document.getElementById('edit-id').value    = p.id;
+  document.getElementById('edit-name').value  = p.name;
+  document.getElementById('edit-price').value = p.price;
+  document.getElementById('edit-desc').value  = p.desc;
+  document.getElementById('edit-badge').value = p.badge;
+  document.getElementById('edit-img').value   = p.img;
+  // Load buy buttons
+  const container = document.getElementById('edit-buy-btns');
+  container.innerHTML = '';
+  (p.buyButtons || []).forEach(btn => addBuyBtnRow('edit-buy-btns', btn.label, btn.url));
+  updateBuyBtnsEmpty('edit-buy-btns');
+  document.getElementById('edit-modal').classList.add('open');
+}
+function saveEdit() {
+  const id = document.getElementById('edit-id').value;
+  const products = getProducts();
+  const idx = products.findIndex(p => p.id === id);
+  if (idx === -1) return;
+  products[idx] = {
+    ...products[idx],
+    name:  document.getElementById('edit-name').value.trim().toUpperCase(),
+    price: document.getElementById('edit-price').value.trim(),
+    desc:  document.getElementById('edit-desc').value.trim(),
+    badge: document.getElementById('edit-badge').value.trim().toUpperCase(),
+    img:   document.getElementById('edit-img').value.trim(),
+    catId: document.getElementById('edit-prod-cat').value.trim(),
+    buyButtons: collectBuyBtns('edit-buy-btns')
+  };
+  saveProducts(products); closeModal('edit-modal'); renderProducts(); renderDashboard();
+  showToast('✓ ИЗМЕНЕНИЯ СОХРАНЕНЫ', 'green');
+}
+
+/* ─── POPULATE PRODUCT CATEGORY SELECT ─── */
+function populateProdCatSelect(selectId, currentVal) {
+  const sel = document.getElementById(selectId);
+  if (!sel) return;
+  const cats = getCategories();
+  sel.innerHTML = '<option value="">— БЕЗ КАТЕГОРИИ (раздел «ТОВАРЫ») —</option>'
+    + cats.map(c => `<option value="${escHtml(c.id)}"${c.id === currentVal ? ' selected' : ''}>${escHtml(c.name)}</option>`).join('');
+}
+
+/* ─── BUY BUTTONS HELPERS ─── */
+function addBuyBtnRow(containerId, label, url) {
+  const container = document.getElementById(containerId);
+  const row = document.createElement('div');
+  row.className = 'buy-btn-row';
+  row.innerHTML = `
+    <input type="text" class="form-input buy-btn-label" placeholder="КУПИТЬ В VK" value="${escHtml(label||'')}">
+    <input type="text" class="form-input buy-btn-url" placeholder="https://vk.com/..." value="${escHtml(url||'')}">
+    <button class="btn-remove-buy" onclick="removeBuyBtnRow(this)" title="Удалить">✕</button>
+  `;
+  container.appendChild(row);
+  updateBuyBtnsEmpty(containerId);
+}
+
+function removeBuyBtnRow(btn) {
+  const row = btn.closest('.buy-btn-row');
+  const containerId = row.parentElement.id;
+  row.remove();
+  updateBuyBtnsEmpty(containerId);
+}
+
+function updateBuyBtnsEmpty(containerId) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  const emptyEl = document.getElementById(containerId + '-empty');
+  if (!emptyEl) return;
+  const hasRows = container.querySelectorAll('.buy-btn-row').length > 0;
+  emptyEl.style.display = hasRows ? 'none' : '';
+}
+
+function collectBuyBtns(containerId) {
+  const container = document.getElementById(containerId);
+  if (!container) return [];
+  const rows = container.querySelectorAll('.buy-btn-row');
+  const result = [];
+  rows.forEach(row => {
+    const label = row.querySelector('.buy-btn-label').value.trim();
+    const url   = row.querySelector('.buy-btn-url').value.trim();
+    if (label && url) result.push({ label, url });
+  });
+  return result;
+}
+function deleteProduct(id) {
+  if (!confirm('Удалить товар?')) return;
+  const products = getProducts().filter(p => p.id !== id);
+  saveProducts(products); renderProducts(); renderDashboard();
+  showToast('ТОВАР УДАЛЁН');
+}
+
+/* ─── MODAL ─── */
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+/* ═══════════════════════════════════════════════════════════
+   CONTACTS
+═══════════════════════════════════════════════════════════ */
+function loadContactsForm() {
+  const c = getContacts();
+  document.getElementById('ct-telegram').value = c.telegram || '';
+  document.getElementById('ct-discord').value  = c.discord  || '';
+  document.getElementById('ct-vk').value       = c.vk       || '';
+  document.getElementById('ct-email').value    = c.email    || '';
+  document.getElementById('ct-manager').value  = c.manager  || '';
+  document.getElementById('ct-support').value  = c.support  || '';
+
+  const list = document.getElementById('custom-contacts-list');
+  list.innerHTML = '';
+  (c.custom || []).forEach((cx, i) => addCustomContactRow(cx.icon, cx.label, cx.value));
+}
+
+function addCustomContact() {
+  addCustomContactRow('★', '', '');
+}
+
+function addCustomContactRow(icon, label, value) {
+  const list = document.getElementById('custom-contacts-list');
+  const row = document.createElement('div');
+  row.className = 'custom-contact-row';
+  row.innerHTML = `
+    <input type="text" class="form-input cx-icon" placeholder="★" value="${escHtml(icon||'★')}" maxlength="4" style="text-align:center;">
+    <input type="text" class="form-input cx-label" placeholder="Название поля" value="${escHtml(label||'')}">
+    <input type="text" class="form-input cx-value" placeholder="Значение / ссылка" value="${escHtml(value||'')}">
+    <button class="btn-remove-custom" onclick="this.closest('.custom-contact-row').remove()">✕</button>
+  `;
+  list.appendChild(row);
+}
+
+function saveContacts() {
+  const custom = [];
+  document.querySelectorAll('.custom-contact-row').forEach(row => {
+    const icon  = row.querySelector('.cx-icon').value.trim();
+    const label = row.querySelector('.cx-label').value.trim();
+    const value = row.querySelector('.cx-value').value.trim();
+    if (label && value) custom.push({ icon, label, value });
+  });
+  const c = {
+    telegram: document.getElementById('ct-telegram').value.trim(),
+    discord:  document.getElementById('ct-discord').value.trim(),
+    vk:       document.getElementById('ct-vk').value.trim(),
+    email:    document.getElementById('ct-email').value.trim(),
+    manager:  document.getElementById('ct-manager').value.trim(),
+    support:  document.getElementById('ct-support').value.trim(),
+    custom
+  };
+  saveContacts(c);
+  showToast('✓ КОНТАКТЫ СОХРАНЕНЫ', 'green');
+}
+
+// override name collision
+const saveContactsFn = saveContacts;
+saveContacts = function() {
+  const custom = [];
+  document.querySelectorAll('.custom-contact-row').forEach(row => {
+    const icon  = row.querySelector('.cx-icon').value.trim();
+    const label = row.querySelector('.cx-label').value.trim();
+    const value = row.querySelector('.cx-value').value.trim();
+    if (label && value) custom.push({ icon, label, value });
+  });
+  const c = {
+    telegram: document.getElementById('ct-telegram').value.trim(),
+    discord:  document.getElementById('ct-discord').value.trim(),
+    vk:       document.getElementById('ct-vk').value.trim(),
+    email:    document.getElementById('ct-email').value.trim(),
+    manager:  document.getElementById('ct-manager').value.trim(),
+    support:  document.getElementById('ct-support').value.trim(),
+    custom
+  };
+  setLS(CONTACTS_KEY, c);
+  showToast('✓ КОНТАКТЫ СОХРАНЕНЫ', 'green');
+};
+
+function resetContacts() {
+  if (!confirm('Сбросить контакты к значениям по умолчанию?')) return;
+  localStorage.removeItem(CONTACTS_KEY);
+  loadContactsForm();
+  showToast('КОНТАКТЫ СБРОШЕНЫ');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CATEGORIES
+═══════════════════════════════════════════════════════════ */
+function addCategory() {
+  const name = document.getElementById('new-cat-name').value.trim();
+  if (!name) { showToast('ВВЕДИТЕ НАЗВАНИЕ'); return; }
+  const cats = getCategories();
+  cats.push({ id: genId('cat'), name });
+  saveCategories(cats);
+  document.getElementById('new-cat-name').value = '';
+  renderCategories();
+  populateCatSelects();
+  showToast('✓ КАТЕГОРИЯ ДОБАВЛЕНА', 'green');
+}
+
+function renderCategories() {
+  const cats  = getCategories();
+  const items = getCatItems();
+  const list  = document.getElementById('cat-list');
+  if (!list) return;
+
+  if (!cats.length) {
+    list.innerHTML = '<div class="cat-empty-msg">НЕТ КАТЕГОРИЙ — ДОБАВЬТЕ ВЫШЕ</div>';
+    return;
+  }
+
+  list.innerHTML = cats.map((cat, i) => {
+    const count = items.filter(it => it.catId === cat.id).length;
+    return `<div class="cat-row" draggable="true" data-idx="${i}" data-id="${cat.id}">
+      <span class="cat-row-handle" title="Перетащите для сортировки">⠿</span>
+      <span class="cat-row-name">${escHtml(cat.name)}</span>
+      <span class="cat-row-count">${count} МАТ.</span>
+      <div class="cat-row-actions">
+        <button class="action-btn action-btn-blue" onclick="openCatEdit('${cat.id}')">✏ ПЕРЕИМЕНОВАТЬ</button>
+        <button class="action-btn action-btn-yellow" onclick="moveCat('${cat.id}', -1)">▲</button>
+        <button class="action-btn action-btn-yellow" onclick="moveCat('${cat.id}', 1)">▼</button>
+        <button class="action-btn action-btn-red" onclick="deleteCategory('${cat.id}')">✕ УДАЛИТЬ</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openCatEdit(id) {
+  const cats = getCategories();
+  const cat  = cats.find(c => c.id === id);
+  if (!cat) return;
+  document.getElementById('edit-cat-id').value   = cat.id;
+  document.getElementById('edit-cat-name').value = cat.name;
+  document.getElementById('edit-cat-modal').classList.add('open');
+  setTimeout(() => document.getElementById('edit-cat-name').focus(), 100);
+}
+
+function saveCatEdit() {
+  const id   = document.getElementById('edit-cat-id').value;
+  const name = document.getElementById('edit-cat-name').value.trim();
+  if (!name) { showToast('ВВЕДИТЕ НАЗВАНИЕ'); return; }
+  const cats = getCategories();
+  const idx  = cats.findIndex(c => c.id === id);
+  if (idx === -1) return;
+  cats[idx].name = name;
+  saveCategories(cats);
+  closeModal('edit-cat-modal');
+  renderCategories(); populateCatSelects();
+  showToast('✓ КАТЕГОРИЯ ПЕРЕИМЕНОВАНА', 'green');
+}
+
+function moveCat(id, dir) {
+  const cats = getCategories();
+  const idx  = cats.findIndex(c => c.id === id);
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= cats.length) return;
+  [cats[idx], cats[newIdx]] = [cats[newIdx], cats[idx]];
+  saveCategories(cats);
+  renderCategories(); populateCatSelects();
+}
+
+function deleteCategory(id) {
+  const items = getCatItems();
+  const count = items.filter(it => it.catId === id).length;
+  const msg   = count
+    ? `Удалить категорию и ${count} материал(ов) в ней?`
+    : 'Удалить категорию?';
+  if (!confirm(msg)) return;
+  saveCategories(getCategories().filter(c => c.id !== id));
+  saveCatItems(getCatItems().filter(it => it.catId !== id));
+  renderCategories(); renderItems(); populateCatSelects(); renderDashboard();
+  showToast('КАТЕГОРИЯ УДАЛЕНА');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ITEMS
+═══════════════════════════════════════════════════════════ */
+function populateCatSelects() {
+  const cats = getCategories();
+  const opts = cats.length
+    ? cats.map(c => `<option value="${c.id}">${escHtml(c.name)}</option>`).join('')
+    : '<option value="">НЕТ КАТЕГОРИЙ</option>';
+
+  const addSelect    = document.getElementById('new-item-cat');
+  const filterSelect = document.getElementById('filter-item-cat');
+  const editSelect   = document.getElementById('edit-item-cat');
+
+  if (addSelect)    addSelect.innerHTML    = '<option value="">— ВЫБЕРИТЕ КАТЕГОРИЮ —</option>' + opts;
+  if (filterSelect) filterSelect.innerHTML = '<option value="">ВСЕ КАТЕГОРИИ</option>' + opts;
+  if (editSelect)   editSelect.innerHTML   = opts;
+}
+
+function addItem() {
+  const catId   = document.getElementById('new-item-cat').value;
+  const title   = document.getElementById('new-item-title').value.trim();
+  const desc    = document.getElementById('new-item-desc').value.trim();
+  const img     = document.getElementById('new-item-img').value.trim();
+  const link    = document.getElementById('new-item-link').value.trim();
+  const version = document.getElementById('new-item-version').value.trim();
+  const badge   = document.getElementById('new-item-badge').value.trim();
+  if (!catId)  { showToast('ВЫБЕРИТЕ КАТЕГОРИЮ'); return; }
+  if (!title)  { showToast('ВВЕДИТЕ НАЗВАНИЕ'); return; }
+  if (!desc)   { showToast('ВВЕДИТЕ ОПИСАНИЕ'); return; }
+  const items = getCatItems();
+  items.push({ id: genId('itm'), catId, title, description: desc, img, link, version, badge });
+  saveCatItems(items);
+  ['new-item-title','new-item-desc','new-item-img','new-item-link','new-item-version','new-item-badge'].forEach(fid => {
+    document.getElementById(fid).value = '';
+  });
+  renderItems(); renderCategories(); renderDashboard();
+  showToast('✓ МАТЕРИАЛ ДОБАВЛЕН', 'green');
+}
+
+function renderItems() {
+  const items   = getCatItems();
+  const cats    = getCategories();
+  const catMap  = {};
+  cats.forEach(c => catMap[c.id] = c.name);
+
+  const filterVal  = (document.getElementById('filter-item-cat') || {}).value || '';
+  const countEl    = document.getElementById('items-count');
+  const grid       = document.getElementById('items-grid');
+  if (!grid) return;
+
+  const filtered = filterVal ? items.filter(it => it.catId === filterVal) : items;
+  if (countEl) countEl.textContent = filtered.length + ' МАТЕРИАЛОВ';
+
+  if (!filtered.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:3rem;font-family:var(--font-m);font-size:11px;letter-spacing:3px;color:var(--gray);">НЕТ МАТЕРИАЛОВ</div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map((item, i) => {
+    const kanji   = KANJI_LIST[i % KANJI_LIST.length];
+    const catName = catMap[item.catId] || '—';
+    const imgBlock = item.img
+      ? `<div style="overflow:hidden"><img class="item-card-img" src="${escHtml(item.img)}" alt="${escHtml(item.title)}" onerror="this.parentNode.innerHTML='<div class=item-card-placeholder>${kanji}</div>'"></div>`
+      : `<div class="item-card-placeholder">${kanji}</div>`;
+    return `<div class="item-card">
+      ${imgBlock}
+      <div class="item-card-body">
+        <div class="item-card-cat">${escHtml(catName).toUpperCase()}</div>
+        <div class="item-card-title">${escHtml(item.title)}</div>
+        <div class="item-card-desc">${escHtml(item.description)}</div>
+        ${item.version ? `<div class="item-card-meta">ВЕРСИЯ: ${escHtml(item.version)}</div>` : ''}
+        ${item.badge ? `<div style="margin-bottom:8px;"><span class="badge badge-new">${escHtml(item.badge)}</span></div>` : ''}
+        ${item.link ? `<div style="margin-bottom:10px;font-family:var(--font-m);font-size:9px;letter-spacing:2px;color:var(--green);">⬇ ${escHtml(item.link).substring(0,40)}${item.link.length>40?'…':''}</div>` : ''}
+        <div class="item-card-actions">
+          <button class="action-btn action-btn-yellow" onclick="openItemEdit('${item.id}')">✏ ИЗМЕНИТЬ</button>
+          <button class="action-btn action-btn-red" onclick="deleteItem('${item.id}')">✕ УДАЛИТЬ</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openItemEdit(id) {
+  const items = getCatItems();
+  const item  = items.find(it => it.id === id);
+  if (!item) return;
+  populateCatSelects();
+  document.getElementById('edit-item-id').value      = item.id;
+  document.getElementById('edit-item-cat').value     = item.catId;
+  document.getElementById('edit-item-title').value   = item.title;
+  document.getElementById('edit-item-desc').value    = item.description;
+  document.getElementById('edit-item-img').value     = item.img || '';
+  document.getElementById('edit-item-link').value    = item.link || '';
+  document.getElementById('edit-item-version').value = item.version || '';
+  document.getElementById('edit-item-badge').value   = item.badge || '';
+  document.getElementById('edit-item-modal').classList.add('open');
+}
+
+function saveItemEdit() {
+  const id    = document.getElementById('edit-item-id').value;
+  const items = getCatItems();
+  const idx   = items.findIndex(it => it.id === id);
+  if (idx === -1) return;
+  items[idx] = {
+    ...items[idx],
+    catId:       document.getElementById('edit-item-cat').value,
+    title:       document.getElementById('edit-item-title').value.trim(),
+    description: document.getElementById('edit-item-desc').value.trim(),
+    img:         document.getElementById('edit-item-img').value.trim(),
+    link:        document.getElementById('edit-item-link').value.trim(),
+    version:     document.getElementById('edit-item-version').value.trim(),
+    badge:       document.getElementById('edit-item-badge').value.trim()
+  };
+  saveCatItems(items); closeModal('edit-item-modal'); renderItems(); renderCategories(); renderDashboard();
+  showToast('✓ МАТЕРИАЛ ОБНОВЛЁН', 'green');
+}
+
+function deleteItem(id) {
+  if (!confirm('Удалить материал?')) return;
+  saveCatItems(getCatItems().filter(it => it.id !== id));
+  renderItems(); renderCategories(); renderDashboard();
+  showToast('МАТЕРИАЛ УДАЛЁН');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   BACKUP
+═══════════════════════════════════════════════════════════ */
+function exportBackup() {
+  const data = {
+    version: DATA_VERSION,
+    date: new Date().toISOString(),
+    products:   getProducts(),
+    orders:     getOrders(),
+    contacts:   getLS(CONTACTS_KEY, {}),
+    categories: getCategories(),
+    items:      getCatItems()
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = 'tokyosquad_backup_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('✓ БЭКАП СКАЧАН', 'green');
+}
+
+function importBackup(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!confirm('Заменить все данные данными из бэкапа?')) { input.value = ''; return; }
+      if (data.products)   setLS(PRODUCTS_KEY, data.products);
+      if (data.orders)     setLS(ORDERS_KEY,   data.orders);
+      if (data.contacts)   setLS(CONTACTS_KEY, data.contacts);
+      if (data.categories) setLS(CATS_KEY,     data.categories);
+      if (data.items)      setLS(ITEMS_KEY,    data.items);
+      refreshAll(); loadContactsForm(); renderCategories(); renderItems(); populateCatSelects();
+      showToast('✓ БЭКАП ЗАГРУЖЕН', 'green');
+    } catch(err) {
+      showToast('ОШИБКА: НЕВЕРНЫЙ ФАЙЛ');
+    }
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function resetAllData() {
+  if (!confirm('Удалить ВСЕ данные? Это действие необратимо!')) return;
+  [PRODUCTS_KEY, ORDERS_KEY, CONTACTS_KEY, CATS_KEY, ITEMS_KEY].forEach(k => localStorage.removeItem(k));
+  refreshAll(); loadContactsForm(); renderCategories(); renderItems(); populateCatSelects();
+  showToast('ВСЕ ДАННЫЕ УДАЛЕНЫ');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   О НАС
+═══════════════════════════════════════════════════════════ */
+const ABOUT_DEFAULT = 'Здесь вы можете приобрести сборки и скачать модификации, не переживая за безопасность. Все файлы тщательно проверяются на наличие вредоносного ПО, ратников и других угроз.';
+
+function loadAboutForm() {
+  const stored = localStorage.getItem(ABOUT_KEY) || '';
+  const ta = document.getElementById('about-textarea');
+  const pv = document.getElementById('about-preview');
+  if (ta) {
+    ta.value = stored || ABOUT_DEFAULT;
+    ta.oninput = function() {
+      if (pv) pv.textContent = ta.value || ABOUT_DEFAULT;
+    };
+  }
+  if (pv) pv.textContent = stored || ABOUT_DEFAULT;
+}
+
+function saveAbout() {
+  const ta = document.getElementById('about-textarea');
+  const text = ta ? ta.value.trim() : '';
+  if (!text) { showToast('ВВЕДИТЕ ТЕКСТ'); return; }
+  localStorage.setItem(ABOUT_KEY, text);
+  const pv = document.getElementById('about-preview');
+  if (pv) pv.textContent = text;
+  showToast('✓ ТЕКСТ СОХРАНЁН', 'green');
+}
+
+function resetAbout() {
+  if (!confirm('Сбросить текст «О нас» к тексту по умолчанию?')) return;
+  localStorage.removeItem(ABOUT_KEY);
+  const ta = document.getElementById('about-textarea');
+  const pv = document.getElementById('about-preview');
+  if (ta) ta.value = ABOUT_DEFAULT;
+  if (pv) pv.textContent = ABOUT_DEFAULT;
+  showToast('ТЕКСТ СБРОШЕН');
+}
+
+/* ─── TOAST ─── */
+function showToast(msg, type='red-t') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ─── UTILITY ─── */
+function escHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
